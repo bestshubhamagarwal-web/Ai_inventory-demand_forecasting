@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+:root {
+  --surface-canvas: #f8fafc;
+  --surface-card: #ffffff;
+  --surface-subtle: #f1f5f9;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --ink-primary: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+
+  /* Action palette — deliberately distinct from risk status colors */
+  --action-primary: #18181b;
+  --action-primary-hover: #27272a;
+  --action-primary-fg: #ffffff;
+
+  /* Reserved exclusively for the four SKU risk states */
+  --risk-critical-bg: #fef2f2;
+  --risk-critical-border: #fecaca;
+  --risk-critical-fg: #b91c1c;
+  --risk-critical-dot: #dc2626;
+
+  --risk-warning-bg: #fffbeb;
+  --risk-warning-border: #fde68a;
+  --risk-warning-fg: #b45309;
+  --risk-warning-dot: #d97706;
+
+  --risk-healthy-bg: #ecfdf5;
+  --risk-healthy-border: #a7f3d0;
+  --risk-healthy-fg: #047857;
+  --risk-healthy-dot: #059669;
+
+  --risk-overstock-bg: #eef2ff;
+  --risk-overstock-border: #c7d2fe;
+  --risk-overstock-fg: #4338ca;
+  --risk-overstock-dot: #4f46e5;
+}
+
+@theme inline {
+  --color-background: var(--surface-canvas);
+  --color-foreground: var(--ink-primary);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

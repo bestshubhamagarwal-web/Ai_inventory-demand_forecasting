@@ -1,0 +1,129 @@
+# PROJECT: AI Inventory & Demand Forecasting Copilot (Retail Tech)
+
+
+
+## 1. OVERVIEW & GOAL
+
+Build a modern, lightweight web application that acts as an **AI Inventory & Demand Forecasting Copilot** for small-to-midsize retail operators and store managers. 
+
+Users upload historical POS (Point of Sale) sales CSVs alongside external local context (such as regional holidays, exam schedules, weather spikes, or paydays). The app forecasts SKU-level demand, predicts exact stockout dates, calculates suggested reorder quantities, and provides **plain-language AI explanations** for every recommendation so buyers trust the numbers and can export a Purchase Order immediately.
+
+
+
+---
+
+
+
+## 2. THE PROBLEM TO SOLVE
+
+1. **Preventable Stockouts:** Retailers rely on static spreadsheets or basic averages that miss predictable local demand spikes (e.g., exam week snack rushes, regional festival surges), causing high-velocity SKUs to run out.
+
+2. **Dead Stock & Cash Tie-Up:** Ordering without factoring in supplier lead times, safety stock, and post-event demand drops leads to over-ordering and spoilage/markdowns.
+
+3. **Black-Box Distrust:** Existing forecasting tools spit out raw numbers without explaining *why* a reorder is needed, causing store managers to ignore them.
+
+
+
+---
+
+
+
+## 3. TARGET USER & EXPERIENCE ("VIBE")
+
+- **User:** Non-technical retail store manager, merchandiser, or D2C operations lead.
+
+- **Vibe & UI Direction:** Clean, high-clarity operational dashboard (think Linear / Stripe / modern retail SaaS). High-contrast status badges (Critical Stockout, Reorder Soon, Healthy, Overstocked), crisp data tables, clear sparklines/charts, and conversational AI insight callouts. Zero clutter; actionable within 60 seconds of uploading a CSV.
+
+
+
+---
+
+
+
+## 4. CORE FEATURES & USER FLOW (MVP)
+
+
+
+### Step 1: Data Ingestion & Sample Data Mode
+
+- **POS CSV Upload:** Drag-and-drop parser supporting columns: `date`, `sku_id`, `product_name`, `category`, `units_sold`, `current_stock`, `lead_time_days`, `unit_cost` (optional).
+
+- **External Factors Input:** Allow uploading an `events.csv` (`date`, `event_name`, `event_type`, `expected_impact_multiplier`, `affected_categories`) AND/OR an interactive UI list to toggle/add upcoming local events (e.g., "University Finals Week: +35% on Beverages/Snacks", "Diwali/Holiday Rush: +50%").
+
+- **"Load Demo Dataset" Button:** Crucial for instant testing—populates realistic 60-90 days of retail POS data + upcoming local holiday/exam events with one click.
+
+
+
+### Step 2: Forecasting & Stockout Calculation Engine
+
+- **Baseline Velocity:** Compute rolling 7-day and 30-day average daily sales per SKU, adjusted for day-of-week seasonality (e.g., weekend vs. weekday lift).
+
+- **Event-Adjusted Forecast:** Apply external factor multipliers for upcoming dates matching the SKU's category or store-wide events.
+
+- **Stockout & Reorder Math:**
+
+  - `Days of Cover` = `current_stock` / `projected_daily_demand`
+
+  - `Projected Stockout Date` = Today + `Days of Cover`
+
+  - `Stockout Risk Flag` = Critical if `Days of Cover <= lead_time_days`; Warning if `Days of Cover <= lead_time_days + 3`.
+
+  - `Suggested Reorder Qty` = `(projected_daily_demand * (lead_time_days + target_coverage_days)) + safety_stock - current_stock` (rounded up cleanly, floored at 0).
+
+
+
+### Step 3: Plain-Language AI Reasoning ("The Copilot")
+
+- For every SKU needing attention (or when a user clicks a SKU row), generate a concise, plain-English explanation combining the math + context.
+
+- *Example Output:* "Order **140 units** of **Cold Brew Coffee (SKU-104)** today. Current stock (45 units) will run out in **3 days**, which is shorter than your **5-day supplier lead time**. Demand is projected to jump **+35% starting Monday** due to the *Local University Exam Cycle*."
+
+- Include an interactive **"Ask the Copilot"** chat drawer/bar where the manager can ask questions like *"What happens if supplier lead time increases by 2 days?"* or *"Which snacks are most at risk next week?"*
+
+
+
+### Step 4: Actionable Dashboard & Purchase Order Export
+
+- **Top KPI Summary Cards:** Total SKUs at Risk, Projected Lost Revenue from Stockouts, Suggested Reorder Units, Capital Required.
+
+- **Prioritized SKU Triage Table:** Filterable by Risk Status (`Critical`, `Warning`, `Healthy`, `Overstock`) and Category, with editable `Approved Reorder Qty` inputs.
+
+- **SKU Detail Drawer/Modal:** Historical sales vs. 14-day forecasted demand line chart (showing the event spike visually) + AI reasoning breakdown.
+
+- **Export Purchase Order:** One-click export of all approved reorder quantities to a clean `purchase_order_YYYY-MM-DD.csv`.
+
+
+
+---
+
+
+
+## 5. RECOMMENDED TECH STACK (CURSOR-FRIENDLY)
+
+- **Framework:** Next.js (App Router) + TypeScript + Tailwind CSS
+
+- **UI Components:** Lucide Icons + Recharts (for demand forecast charts) + clean custom Tailwind components
+
+- **CSV Parsing:** `papaparse` (client-side instant parsing & validation)
+
+- **AI Layer:** Vercel AI SDK or OpenAI/Anthropic API route (`/api/explain`) with graceful deterministic template fallback if no API key is configured yet (so the app works immediately out of the box!).
+
+- **State/Storage:** Client-side React state / `localStorage` for instant zero-backend friction during MVP.
+
+
+
+---
+
+
+
+## 6. ACCEPTANCE CRITERIA FOR V1
+
+1. App loads cleanly and allows immediate exploration via a "Load Sample Retail Data" button.
+
+2. Users can upload custom POS CSVs and add/edit local external events (holidays, exams, seasonal shifts).
+
+3. Table accurately flags stockouts occurring before supplier lead times elapse and calculates logical reorder quantities.
+
+4. Every flagged SKU displays a clear, jargon-free natural language explanation referencing both sales velocity and external events.
+
+5. Users can adjust reorder quantities and download a final Purchase Order CSV.
